@@ -51,19 +51,59 @@ export function loadGame(): GameState | null {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const state = JSON.parse(raw) as GameState;
-    if (state.meta.version < GAME_VERSION) {
-      return migrateState(state);
-    }
-    return state;
+    // 始终补齐可能缺失的字段
+    return patchState(state);
   } catch (e) {
     console.error("读档失败:", e);
     return null;
   }
 }
 
-function migrateState(state: GameState): GameState {
-  state.meta.version = GAME_VERSION;
+function patchState(state: GameState): GameState {
+  // 版本迁移
+  if (state.meta.version < 2) {
+    // v1 → v2: 添加月度收支和花呗字段
+    if (state.player.monthlyIncome === undefined) {
+      state.player.monthlyIncome = 2000;
+    }
+    if (state.player.monthlyExpense === undefined) {
+      state.player.monthlyExpense = 1200;
+    }
+    if (!state.huabei) {
+      state.huabei = {
+        creditLimit: 3000,
+        availableCredit: 3000,
+        usedCredit: 0,
+        dueDate: 3,
+        overdueWeeks: 0,
+        interestRate: 0.05,
+      };
+    }
+    state.meta.version = 2;
+  }
+
+  // 安全补丁：即使版本号已是最新，也补齐可能丢失的字段
+  if (state.player.monthlyIncome === undefined) state.player.monthlyIncome = 2000;
+  if (state.player.monthlyExpense === undefined) state.player.monthlyExpense = 1200;
+  if (!state.huabei) {
+    state.huabei = {
+      creditLimit: 3000,
+      availableCredit: 3000,
+      usedCredit: 0,
+      dueDate: 3,
+      overdueWeeks: 0,
+      interestRate: 0.05,
+    };
+  }
+  if (!state.ownedItems) state.ownedItems = [];
+  if (!state.npcRelationships) state.npcRelationships = {};
+  if (!state.unlockedTitles) state.unlockedTitles = [];
+
   return state;
+}
+
+function migrateState(state: GameState): GameState {
+  return patchState(state);
 }
 
 export function deleteSave(): void {

@@ -41,6 +41,11 @@ export function advanceWeek(state: GameState): WeekResult {
   // 1.5 月度结算（每4周 = 1个月）
   const weekInSemester = s.player.week;
   const isNewMonth = (weekInSemester - 1) % 4 === 0;
+  if (!s.huabei) {
+    s.huabei = { creditLimit: 3000, availableCredit: 3000, usedCredit: 0, dueDate: 3, overdueWeeks: 0, interestRate: 0.05 };
+  }
+  if (!s.player.monthlyIncome) s.player.monthlyIncome = 2000;
+  if (!s.player.monthlyExpense) s.player.monthlyExpense = 1200;
   const isHuabeiDue = s.huabei.usedCredit > 0 && (weekInSemester - s.huabei.dueDate) % 4 === 0;
   const talent = s.talents.find(t => t.id === s.player.selectedTalent);
 

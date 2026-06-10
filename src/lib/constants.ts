@@ -1,6 +1,6 @@
 import type { PlayerState, Skills, GameMeta } from "@/types";
 
-export const GAME_VERSION = 1;
+export const GAME_VERSION = 2;
 export const WEEKS_PER_SEMESTER = 20;
 export const TOTAL_SEMESTERS = 8;
 export const START_AGE = 18;
