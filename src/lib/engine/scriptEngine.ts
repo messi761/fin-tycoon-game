@@ -6,8 +6,8 @@ export function getSemesterEvents(
   scriptEvents: ScriptEvent[]
 ): ScriptEvent[] {
   return scriptEvents.filter(event => {
-    // 检查是否已看过（不可重复的叙事事件）
-    if (!event.repeatable && event.type === "narrative") {
+    // 检查是否已看过（不可重复的事件）
+    if (!event.repeatable) {
       if (state.viewedNarratives.includes(event.id)) return false;
     }
 

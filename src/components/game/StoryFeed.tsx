@@ -43,21 +43,17 @@ export function StoryFeed() {
     s => s.semester === state.player.semester
   );
 
-  const doAdvanceWeek = useCallback((s: GameState) => {
-    const result = advanceWeek(s);
-    updateState(() => result.newState);
+  const handleWeekResult = useCallback((result: ReturnType<typeof advanceWeek>) => {
     setDisplayEvents(prev => [...prev, ...result.events]);
-
     const newSem = result.newState.player.semester;
     const yearEnded = result.semesterEnded && newSem % 2 === 0 && newSem < 8;
-
     if (yearEnded) {
       setShowAnnualSummary(true);
       setShowWeekButton(false);
     } else {
       setShowWeekButton(!result.gameEnded);
     }
-  }, [updateState]);
+  }, []);
 
   const handleAdvanceWeek = useCallback(() => {
     setShowWeekButton(false);
@@ -67,7 +63,7 @@ export function StoryFeed() {
       if (pendingEvents.length > 0) {
         const event = pendingEvents[0];
 
-        // 叙事事件 → 直接显示
+        // 叙事事件：应用效果 → 标记已读 → 推进一周
         if (event.type === "narrative") {
           const timelineEvent: TimelineEvent = {
             id: event.id,
@@ -78,26 +74,23 @@ export function StoryFeed() {
             description: event.text,
             type: "milestone",
           };
+          setDisplayEvents(prev => [...prev, timelineEvent]);
 
           updateState(prev => {
+            let s = { ...prev };
+            s.timeline = [...s.timeline, timelineEvent];
+            s.viewedNarratives = [...s.viewedNarratives, event.id];
             if (event.effects) {
-              const updated = applyEventEffects(prev, event.effects as Record<string, number | boolean>);
-              updated.timeline.push(timelineEvent);
-              updated.viewedNarratives = [...prev.viewedNarratives, event.id];
-              return updated;
+              s = applyEventEffects(s, event.effects as Record<string, number | boolean>);
             }
-            const next = { ...prev };
-            next.timeline.push(timelineEvent);
-            next.viewedNarratives = [...prev.viewedNarratives, event.id];
-            return next;
+            const result = advanceWeek(s);
+            handleWeekResult(result);
+            return result.newState;
           });
-
-          setDisplayEvents(prev => [...prev, timelineEvent]);
-          setShowWeekButton(true);
           return;
         }
 
-        // 选择事件 → 展示选项
+        // 选择事件 → 展示选项（选择后推进一周）
         if (event.type === "choice" && event.choices) {
           const timelineEvent: TimelineEvent = {
             id: event.id,
@@ -116,16 +109,20 @@ export function StoryFeed() {
     }
 
     // 没有剧本事件 → 直接推进一周
-    doAdvanceWeek(state);
-  }, [state, stage, updateState, doAdvanceWeek]);
+    updateState(prev => {
+      const result = advanceWeek(prev);
+      handleWeekResult(result);
+      return result.newState;
+    });
+  }, [state, stage, updateState, handleWeekResult]);
 
   const handleChoice = useCallback((choice: ScriptChoice, __unused?: number) => {
     void __unused;
     if (!pendingChoice) return;
 
     updateState(prev => {
-      const updated = applyEventEffects(prev, choice.effects);
-      updated.viewedNarratives = [...prev.viewedNarratives, pendingChoice.event.id];
+      const s = applyEventEffects(prev, choice.effects);
+      s.viewedNarratives = [...s.viewedNarratives, pendingChoice.event.id];
 
       if (choice.narrative) {
         const followEvent: TimelineEvent = {
@@ -133,16 +130,17 @@ export function StoryFeed() {
           id: `${pendingChoice.event.id}_result`,
           description: choice.narrative,
         };
-        updated.timeline = [...updated.timeline, followEvent];
-        setDisplayEvents(prev => [...prev, followEvent]);
+        s.timeline = [...s.timeline, followEvent];
+        setDisplayEvents(prevEvents => [...prevEvents, followEvent]);
       }
 
-      return updated;
+      const result = advanceWeek(s);
+      handleWeekResult(result);
+      return result.newState;
     });
 
     setPendingChoice(null);
-    setShowWeekButton(true);
-  }, [pendingChoice, updateState]);
+  }, [pendingChoice, updateState, handleWeekResult]);
 
   const handleAnnualSummaryContinue = useCallback(() => {
     setShowAnnualSummary(false);
