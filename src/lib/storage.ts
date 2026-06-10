@@ -1,5 +1,5 @@
 import type { GameState } from "@/types";
-import { GAME_VERSION, INITIAL_META, INITIAL_PLAYER, INITIAL_SKILLS } from "./constants";
+import { INITIAL_META, INITIAL_PLAYER, INITIAL_SKILLS } from "./constants";
 
 import { createInitialRelationships } from "./data/npcs";
 
@@ -101,11 +101,6 @@ function patchState(state: GameState): GameState {
 
   return state;
 }
-
-function migrateState(state: GameState): GameState {
-  return patchState(state);
-}
-
 export function deleteSave(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
