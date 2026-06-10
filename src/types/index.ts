@@ -13,6 +13,18 @@ export interface PlayerState {
   mood: number;
   reputation: number;
   selectedTalent: string | null;
+  monthlyIncome: number;    // 每月父母生活费
+  monthlyExpense: number;   // 每月固定支出（饮食住宿等）
+}
+
+// ---- 花呗 ----
+export interface HuabeiAccount {
+  creditLimit: number;      // 总信用额度
+  availableCredit: number;  // 可用额度
+  usedCredit: number;       // 已用额度
+  dueDate: number;          // 还款日（每月第几周，1-4）
+  overdueWeeks: number;     // 逾期周数
+  interestRate: number;     // 逾期利率
 }
 
 // ---- 技能 ----
@@ -205,5 +217,6 @@ export interface GameState {
   unlockedTitles: string[];
   destinyPoints: number;
   rebirthCount: number;
+  huabei: HuabeiAccount;
   gamePhase: "intro" | "talent_select" | "playing" | "ended";
 }

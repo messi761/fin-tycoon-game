@@ -16,6 +16,8 @@ export const INITIAL_PLAYER: PlayerState = {
   mood: 70,
   reputation: 0,
   selectedTalent: null,
+  monthlyIncome: 2000,   // 父母每月生活费
+  monthlyExpense: 1200,  // 每月饮食住宿等固定支出
 };
 
 export const INITIAL_SKILLS: Skills = {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useGame } from "@/hooks/useGameState";
+import { borrowFromHuabei, repayHuabei } from "@/lib/engine/huabei";
 import type { Investment } from "@/types";
 
 const MARKET_STOCKS: { id: string; name: string; type: Investment["type"]; basePrice: number; volatility: number }[] = [
@@ -144,6 +145,59 @@ export default function InvestPage() {
           </div>
         )}
 
+        {/* 花呗 */}
+        <div className="mb-6 p-5 rounded-xl bg-card border border-pink-400/20">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-bold text-pink-400">💳 花呗</h3>
+            <span className="text-xs text-muted-foreground">
+              还款日：每月第{state.huabei?.dueDate || 3}周
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-3 mb-3">
+            <div className="text-center">
+              <p className="text-[10px] text-muted-foreground">总额度</p>
+              <p className="text-sm font-bold text-foreground">¥{state.huabei?.creditLimit?.toLocaleString() || "3,000"}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-[10px] text-muted-foreground">可用额度</p>
+              <p className="text-sm font-bold text-emerald-400">¥{state.huabei?.availableCredit?.toLocaleString() || "0"}</p>
+            </div>
+            <div className="text-center">
+              <p className="text-[10px] text-muted-foreground">已用额度</p>
+              <p className={`text-sm font-bold ${(state.huabei?.usedCredit || 0) > 0 ? "text-amber-400" : "text-muted-foreground"}`}>
+                ¥{state.huabei?.usedCredit?.toLocaleString() || "0"}
+              </p>
+            </div>
+          </div>
+          {state.huabei?.overdueWeeks > 0 && (
+            <div className="mb-3 px-3 py-2 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive text-center">
+              ⚠️ 已逾期 {state.huabei.overdueWeeks} 周！每周罚息 {((state.huabei.interestRate || 0.05) * 100).toFixed(0)}%，请尽快还款
+            </div>
+          )}
+          <div className="flex gap-2">
+            <BorrowButton
+              state={state}
+              updateState={updateState}
+              showMsg={showMsg}
+            />
+            {(state.huabei?.usedCredit || 0) > 0 && (
+              <button
+                onClick={() => {
+                  updateState(prev => {
+                    const result = repayHuabei(prev, prev.huabei.usedCredit);
+                    prev.timeline.push(result.event);
+                    return result.state;
+                  });
+                  showMsg("已手动还清花呗");
+                }}
+                className="flex-1 px-3 py-1.5 rounded-lg bg-pink-400/10 text-pink-400 text-xs hover:bg-pink-400/20 transition-colors"
+              >
+                立即还款
+              </button>
+            )}
+          </div>
+        </div>
+
         {/* 投资概览 */}
         {state.investments.length > 0 && (
           <div className="grid grid-cols-3 gap-4 mb-8">
@@ -264,6 +318,46 @@ export default function InvestPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function BorrowButton({ state, updateState, showMsg }: { state: import("@/types").GameState; updateState: ReturnType<typeof useGame>["updateState"]; showMsg: (msg: string) => void }) {
+  const [amount, setAmount] = useState("");
+  const maxBorrow = state.huabei?.availableCredit || 0;
+
+  const handleBorrow = () => {
+    const amt = parseInt(amount, 10);
+    if (isNaN(amt) || amt <= 0) return;
+    if (amt > maxBorrow) { showMsg("超过可用额度！"); return; }
+
+    updateState(prev => {
+      const result = borrowFromHuabei(prev, amt);
+      prev.timeline.push(result.event);
+      return result.state;
+    });
+    showMsg(`已借款 ¥${amt.toLocaleString()}`);
+    setAmount("");
+  };
+
+  return (
+    <div className="flex items-center gap-1 flex-1">
+      <input
+        type="number"
+        min="100"
+        max={maxBorrow}
+        placeholder={`最多 ¥${maxBorrow.toLocaleString()}`}
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        className="flex-1 px-2 py-1.5 rounded-lg bg-background border border-border text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-pink-400/50"
+      />
+      <button
+        onClick={handleBorrow}
+        disabled={maxBorrow <= 0}
+        className="px-3 py-1.5 rounded-lg bg-pink-400/10 text-pink-400 text-xs hover:bg-pink-400/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        借款
+      </button>
     </div>
   );
 }

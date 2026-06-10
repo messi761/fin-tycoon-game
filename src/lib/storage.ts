@@ -24,6 +24,14 @@ export function createInitialState(talents: GameState["talents"]): GameState {
     unlockedTitles: [],
     destinyPoints: readDestinyPoints(),
     rebirthCount: readRebirthCount(),
+    huabei: {
+      creditLimit: 3000,
+      availableCredit: 3000,
+      usedCredit: 0,
+      dueDate: 3,         // 每月第3周为还款日
+      overdueWeeks: 0,
+      interestRate: 0.05, // 每周5%逾期利息
+    },
     gamePhase: "intro",
   };
 }

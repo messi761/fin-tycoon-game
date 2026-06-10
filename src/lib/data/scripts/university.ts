@@ -119,6 +119,28 @@ export const UNIVERSITY_SCRIPT: Script = {
             },
           ],
         },
+        {
+          id: "budget_crisis",
+          type: "choice",
+          text: "月底了，你看了看银行卡余额——只剩下800块。距离下个月生活费到账还有两周。室友李明在群里喊聚餐。",
+          choices: [
+            {
+              text: "坦诚说没钱，不去了",
+              effects: { "player.mood": -5, "skills.social": -2, "player.money": 50 },
+              narrative: "你在宿舍煮了碗泡面。省钱的滋味不好受，但至少没打肿脸充胖子。",
+            },
+            {
+              text: "硬着头皮去，AA制少点点",
+              effects: { "player.money": -150, "player.mood": 10, "skills.social": 3 },
+              narrative: "你去了，点了一份最便宜的炒饭。大家聊得热火朝天，你觉得这150块花得值。",
+            },
+            {
+              text: "用花呗支付，下个月再说",
+              effects: { "player.money": -200, "player.mood": 8, "skills.social": 3, "flags.firstHuabei": true },
+              narrative: "你打开花呗付了账。现在的你需要社交——这200块是社交投资，不是消费。",
+            },
+          ],
+        },
       ],
     },
     // ============ 大一·下 ============
@@ -219,6 +241,35 @@ export const UNIVERSITY_SCRIPT: Script = {
           type: "narrative",
           text: "大一结束了。你坐在操场的看台上，看着夕阳落下。一年前你拖着行李箱走进校门，一年后你已经不再是那个懵懂的新生。",
           effects: { "player.mood": 10 },
+        },
+        {
+          id: "summer_internet_business",
+          type: "choice",
+          text: "暑假闲来无事，你在网上看到一个'闲鱼无货源电商'的教程。投入500块，据说一个月能赚两三千。",
+          choices: [
+            {
+              text: "试试看，反正投入不大",
+              effects: { "player.money": 1500, "skills.social": 2, "flags.triedSideHustle": true },
+              narrative: "你折腾了一个月，从选品到客服全部自己来。虽然累，但赚到了第一笔'被动收入'。你开始理解了商业的本质——信息差和执行力。",
+            },
+            {
+              text: "这是智商税，不碰",
+              effects: { "skills.finance": 2 },
+              narrative: "你仔细分析了商业模式后觉得利润太薄。有这时间不如多学点硬技能。但你还是把这个商业模型记在了笔记里——批判性思考本身就是收获。",
+            },
+          ],
+        },
+        {
+          id: "parents_call",
+          type: "narrative",
+          text: "晚上妈妈打来电话。她问你学习怎么样、有没有好好吃饭、钱够不够花。你听着电话那头熟悉的声音，想起前世因为工作忙而错过的无数次家庭聚会。这一世，你要对得起这份爱。",
+          effects: { "player.mood": 10 },
+        },
+        {
+          id: "rainy_day_reading",
+          type: "narrative",
+          text: "一个下雨的周三下午，你窝在宿舍看书。窗外雨声淅沥，你读到巴菲特那句'别人贪婪时我恐惧，别人恐惧时我贪婪'，突然觉得这句话比任何技术分析都有力量。投资，本质上是人性的博弈。",
+          effects: { "skills.finance": 3, "player.mood": 5 },
         },
       ],
     },
@@ -438,6 +489,46 @@ export const UNIVERSITY_SCRIPT: Script = {
           text: "两年了。你照了照镜子，发现自己的眼神变得更加坚定。你不再是那个需要'重生'才能翻盘的失败者——你正在亲手创造属于自己的人生。",
           effects: { "player.mood": 10 },
         },
+        {
+          id: "dorm_renovation",
+          type: "choice",
+          text: "室友张伟提议合资买一台空调扇：'夏天太热了，四个人每人出150就够了。' 但你最近手头有点紧。",
+          choices: [
+            {
+              text: "出钱，改善宿舍条件",
+              effects: { "player.money": -150, "player.mood": 10, "skills.social": 2 },
+              narrative: "空调扇到了的那天，四个人围在出风口前像个傻子一样笑。小确幸，就是和室友一起对抗夏天的感觉。",
+            },
+            {
+              text: "提议大家一起省钱，靠风扇扛过去",
+              effects: { "player.money": 50, "player.reputation": 5 },
+              narrative: "你说服了室友们：'省下的钱可以投资。' 虽然热了点，但四个人一起熬过的夏天，也是一段回忆。",
+            },
+          ],
+        },
+        {
+          id: "chenhao_family_issue",
+          type: "narrative",
+          text: "陈浩最近情绪低落。他妈妈生病住院了，但他不想让室友知道。你无意中看到他半夜在走廊里打电话，声音哽咽。第二天早上，你在他的桌上放了一杯热豆浆——什么都没说。",
+          effects: { "player.mood": 5, "skills.social": 3 },
+        },
+        {
+          id: "first_credit_card",
+          type: "choice",
+          text: "银行来学校推广信用卡。开卡送一个行李箱，首年免年费。你在想要不要办一张。",
+          choices: [
+            {
+              text: "办一张，建立信用记录",
+              effects: { "player.money": 100, "flags.hasCreditCard": true },
+              narrative: "你办了一张。理性使用信用卡是理财的必修课——这是你给自己的金融教育。",
+            },
+            {
+              text: "不办，信用卡是消费主义的陷阱",
+              effects: { "skills.finance": 2 },
+              narrative: "你想了想，觉得自己现在的消费习惯还没稳定。等更成熟了再说。",
+            },
+          ],
+        },
       ],
     },
     // ============ 大三·上 ============
@@ -619,6 +710,63 @@ export const UNIVERSITY_SCRIPT: Script = {
           effects: { "player.mood": 5 },
         },
         {
+          id: "housing_choice",
+          type: "choice",
+          text: "学校通知大三可以申请校外租房。张伟已经在看房子了，问你要不要合租。校外自由但贵，宿舍便宜但拥挤。",
+          choices: [
+            {
+              text: "和张伟合租校外",
+              effects: { "player.money": -3000, "player.mood": 15, "player.energy": 10, "flags.livesOffCampus": true },
+              narrative: "你们在学校旁的小区租了一套两居室。有了自己的空间，学习效率和心情都提升了不少。张伟在客厅挂了块白板，你们经常在上面讨论投资策略。",
+            },
+            {
+              text: "继续住宿舍，把钱省下来",
+              effects: { "player.money": 3000, "skills.social": 2 },
+              narrative: "你决定继续住宿舍。省下的钱你投进了股市——在校内住一年，等于多了一笔启动资金。",
+            },
+          ],
+        },
+        {
+          id: "part_time_ta",
+          type: "choice",
+          text: "金融系在招本科生助教，周薪300。但要占用每周8小时——批改作业、辅导答疑。",
+          choices: [
+            {
+              text: "申请做助教，边教边学",
+              effects: { "skills.finance": 4, "skills.speech": 3, "player.reputation": 15, "player.money": 3600, "player.energy": -10 },
+              narrative: "你成了学弟学妹们口中的'助教学长'。教别人的过程中，你发现自己对很多概念的理解也更深了。",
+            },
+            {
+              text: "时间太宝贵，不申请",
+              effects: { "skills.finance": 2, "player.energy": 5 },
+              narrative: "你想了想，每周8小时可以做很多事——读两本投资经典，或者写一个量化策略。",
+            },
+          ],
+        },
+        {
+          id: "campus_love_rumor",
+          type: "narrative",
+          text: "食堂里，陈浩神秘兮兮地凑过来：'听说没？隔壁班的林学姐好像对你有点意思，她昨天在社团群里夸你聪明。' 你愣了一下。感情这种事，在前世你总是处理不好。",
+          effects: { "player.mood": 10 },
+        },
+        {
+          id: "investment_loss_lesson",
+          type: "choice",
+          text: "你的一笔投资突然跌了30%。晚上躺在床上，你脑子里全是那个红色的数字。怎么办？",
+          choices: [
+            {
+              text: "分析原因，写复盘笔记",
+              effects: { "skills.finance": 5, "player.mood": -5 },
+              narrative: "你在笔记本上写了满满三页。这次亏的不是钱，是学费。每一笔亏损都是一堂课——只要你在学，就没有浪费。",
+            },
+            {
+              text: "找几个朋友聊聊，排解情绪",
+              effects: { "skills.social": 3, "player.mood": 5 },
+              narrative: "你和朋友吐槽了一个晚上。说出来之后，30%的跌幅好像也没那么可怕了。",
+            },
+          ],
+        },
+        {
           id: "chenhao_dream_talk",
           type: "choice",
           text: "深夜，陈浩翻来覆去睡不着。他小声问你：'你说……我们真的能成大事吗？' 窗外月光很亮。",
@@ -730,6 +878,35 @@ export const UNIVERSITY_SCRIPT: Script = {
           text: "最后一堂课。下课铃响的时候，教授放下粉笔，看着大家说：'祝你们前程似锦。' 教室里沉默了三秒，然后响起了掌声。",
           effects: { "player.mood": 10 },
         },
+        {
+          id: "roommate_future_talk",
+          type: "narrative",
+          text: "晚上四个人在宿舍喝了点酒。李明说他要回老家考公务员，张伟已经签了一个互联网大厂，陈浩还在纠结要不要读研。你看着这三个陪你走过四年的兄弟，突然觉得——人生的分岔路口，真的来了。",
+          effects: { "player.mood": 8 },
+        },
+        {
+          id: "resume_polish",
+          type: "choice",
+          text: "你在修改简历。四年的经历写下来，发现已经满满当当——实习、竞赛、社团、研究。但总觉得少了点什么。",
+          choices: [
+            {
+              text: "加一段量化策略回测，展示硬实力",
+              effects: { "skills.python": 3, "skills.finance": 2, "player.reputation": 10 },
+              narrative: "你花了三天做了一个完整的量化策略回测，附在了简历里。HR后来说，正是这个项目让你从300份简历里脱颖而出。",
+            },
+            {
+              text: "写一段深刻的求职信",
+              effects: { "skills.speech": 3, "player.mood": 5 },
+              narrative: "你在求职信里写了自己从重生到现在的成长历程（当然，隐去了'重生'的部分）。真诚，有时候比技巧更有力量。",
+            },
+          ],
+        },
+        {
+          id: "last_days_countdown",
+          type: "narrative",
+          text: "离毕业还有一个月。你开始疯狂地拍照——食堂、教学楼、操场、图书馆。每一个角落都有一段故事。你知道这些日子永远不会再有了。",
+          effects: { "player.mood": 5 },
+        },
       ],
     },
     // ============ 大四·下 ============
@@ -791,6 +968,29 @@ export const UNIVERSITY_SCRIPT: Script = {
           id: "graduation_day",
           type: "narrative",
           text: "毕业典礼。当校长把你的毕业证书交到你手中时，你握紧它，想起了四年前拖着行李箱走进校门的那个少年。那个少年对自己说：'这一世，一定要不一样。' 你做到了。但这只是一个开始。更大的舞台，还在前方。",
+        },
+        {
+          id: "parents_at_graduation",
+          type: "narrative",
+          text: "毕业典礼上，你在人群中看到了爸妈。妈妈红着眼眶，爸爸努力板着脸但嘴角在抽搐。你走过去给了他们一个拥抱。前世你没让他们骄傲过，这一世——你做到了。",
+          effects: { "player.mood": 20 },
+        },
+        {
+          id: "final_goodbye",
+          type: "choice",
+          text: "最后一个离开宿舍的是你。你站在空荡荡的房间里，墙上还贴着四年前买的金融大亨海报。要不要带走？",
+          choices: [
+            {
+              text: "带走，这是你的起点",
+              effects: { "player.mood": 10 },
+              narrative: "你小心翼翼地把海报卷起来。这张海报见证了你从零开始的每一步。从今天起，你不只是金融大亨的梦想家——你将去成为它。",
+            },
+            {
+              text: "留给下一个住进来的学弟",
+              effects: { "player.mood": 10, "player.reputation": 5 },
+              narrative: "你在海报背面写了一段话：'看到这张海报的学弟：别怕迷茫，别怕失败。努力的人，运气不会太差。' 然后轻轻关上了门。",
+            },
+          ],
         },
       ],
     },

@@ -38,6 +38,88 @@ export function advanceWeek(state: GameState): WeekResult {
     }
   }
 
+  // 1.5 月度结算（每4周 = 1个月）
+  const weekInSemester = s.player.week;
+  const isNewMonth = (weekInSemester - 1) % 4 === 0;
+  const isHuabeiDue = s.huabei.usedCredit > 0 && (weekInSemester - s.huabei.dueDate) % 4 === 0;
+  const talent = s.talents.find(t => t.id === s.player.selectedTalent);
+
+  if (isNewMonth) {
+    // 父母发生活费
+    const incomeBoost = talent?.effects?.["income_boost"] || 0;
+    const allowance = Math.floor(s.player.monthlyIncome * (1 + incomeBoost));
+    s.player.money += allowance;
+    triggeredEvents.push({
+      id: `allowance_${s.player.semester}_${weekInSemester}`,
+      age: s.player.age,
+      semester: s.player.semester,
+      week: weekInSemester,
+      title: "💰 父母生活费",
+      description: `父母转来了这个月的生活费 ¥${allowance.toLocaleString()}。`,
+      type: "random",
+    });
+
+    // 自动扣除固定支出
+    s.player.money -= s.player.monthlyExpense;
+    triggeredEvents.push({
+      id: `expense_${s.player.semester}_${weekInSemester}`,
+      age: s.player.age,
+      semester: s.player.semester,
+      week: weekInSemester,
+      title: "🧾 月度支出",
+      description: `饮食、日用品、通讯费等固定支出 -¥${s.player.monthlyExpense.toLocaleString()}。`,
+      type: "random",
+    });
+  }
+
+  // 花呗还款日
+  if (isHuabeiDue) {
+    const repayAmount = s.huabei.usedCredit;
+    if (s.player.money >= repayAmount) {
+      s.player.money -= repayAmount;
+      s.huabei.usedCredit = 0;
+      s.huabei.availableCredit = s.huabei.creditLimit;
+      s.huabei.overdueWeeks = 0;
+      triggeredEvents.push({
+        id: `huabei_repay_${s.player.semester}_${weekInSemester}`,
+        age: s.player.age,
+        semester: s.player.semester,
+        week: weekInSemester,
+        title: "💳 花呗还款",
+        description: `自动还款 ¥${repayAmount.toLocaleString()}，花呗额度已恢复。`,
+        type: "random",
+      });
+    } else {
+      s.huabei.overdueWeeks += 1;
+      const penalty = Math.floor(s.huabei.usedCredit * s.huabei.interestRate);
+      s.huabei.usedCredit += penalty;
+      s.huabei.availableCredit = Math.max(0, s.huabei.creditLimit - s.huabei.usedCredit);
+      s.player.mood = Math.max(0, s.player.mood - 5);
+      triggeredEvents.push({
+        id: `huabei_overdue_${s.player.semester}_${weekInSemester}`,
+        age: s.player.age,
+        semester: s.player.semester,
+        week: weekInSemester,
+        title: "⚠️ 花呗逾期",
+        description: `无法还款！逾期第${s.huabei.overdueWeeks}周，滞纳金 +¥${penalty}。信用受损，心情 -5。`,
+        type: "random",
+      });
+    }
+  }
+
+  // 花呗每周提醒（仅非还款周且有用款时）
+  if (s.huabei.usedCredit > 0 && !isHuabeiDue && weekInSemester % 2 === 0) {
+    triggeredEvents.push({
+      id: `huabei_note_${s.player.semester}_${weekInSemester}`,
+      age: s.player.age,
+      semester: s.player.semester,
+      week: weekInSemester,
+      title: "💳 花呗提醒",
+      description: `当前花呗欠款 ¥${s.huabei.usedCredit.toLocaleString()}，还款日还有 ${(s.huabei.dueDate - (weekInSemester % 4) + 4) % 4 || 4} 周。`,
+      type: "random",
+    });
+  }
+
   // 2. 体力/心情恢复（含装备加成）
   const itemBonuses = getItemBonuses(s.ownedItems || []);
   s.player.energy = Math.min(100, s.player.energy + 15 + itemBonuses.energyBonus);
@@ -45,7 +127,6 @@ export function advanceWeek(state: GameState): WeekResult {
   s.player.reputation += itemBonuses.reputationBonus;
 
   // 天赋加成
-  const talent = s.talents.find(t => t.id === s.player.selectedTalent);
   const energyBonus = talent?.effects?.["energy_bonus"] || 0;
   s.player.energy = Math.min(100, s.player.energy + energyBonus);
 

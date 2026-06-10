@@ -388,6 +388,151 @@ const RANDOM_EVENTS: RandomEventDef[] = [
       };
     },
   },
+  {
+    id: "canteen_surprise",
+    title: "食堂惊喜",
+    description: "食堂今天居然有小龙虾！虽然贵了点，但一年只有几次。",
+    weight: 5,
+    type: "random",
+    apply: (s) => {
+      const buy = s.player.money > 500 ? Math.random() > 0.3 : Math.random() > 0.7;
+      const next = { ...s };
+      if (buy) {
+        next.player = { ...s.player, money: s.player.money - 80, mood: Math.min(100, s.player.mood + 10) };
+        return { state: next, event: makeEvent(s, "食堂惊喜", "花 ¥80 吃了顿小龙虾。虽然心疼钱包，但美食带来的幸福感无法替代。") };
+      }
+      return { state: next, event: makeEvent(s, "食堂惊喜", "看了看价格——算了，还是吃平时的套餐吧。省下的钱可以在别的地方发挥作用。") };
+    },
+  },
+  {
+    id: "broken_phone",
+    title: "手机摔了",
+    description: "从床上摔下来，手机屏幕碎了。修一下要 ¥500。",
+    weight: 2,
+    type: "random",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, money: Math.max(0, s.player.money - 500), mood: Math.max(0, s.player.mood - 8) } };
+      return { state: next, event: makeEvent(s, "手机摔了", "屏幕碎了，修手机花了 ¥500。这个月要省着点用了。心情 -8。") };
+    },
+  },
+  {
+    id: "taobao_sale",
+    title: "双十一剁手",
+    description: "双十一来了！购物车里的东西终于可以清一清了。",
+    weight: 3,
+    minSemester: 1,
+    type: "random",
+    apply: (s) => {
+      const spend = Math.floor(Math.random() * 300) + 200;
+      const next = { ...s, player: { ...s.player, money: Math.max(0, s.player.money - spend), mood: Math.min(100, s.player.mood + 8) } };
+      return { state: next, event: makeEvent(s, "双十一剁手", `双十一忍不住买了些东西，花了 ¥${spend}。拆快递的时候最开心了。`) };
+    },
+  },
+  {
+    id: "late_night_chat",
+    title: "寝室夜谈",
+    description: "又到了熄灯后的卧谈会时间。今天的话题是：如果能回到过去，最想改变什么？",
+    weight: 4,
+    type: "social",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, mood: Math.min(100, s.player.mood + 10) } };
+      next.skills = { ...next.skills, social: next.skills.social + 2 };
+      if (s.npcRelationships["chenhao"]?.met) {
+        next.npcRelationships = affectNPC(next.npcRelationships, "chenhao", 3, "夜谈时分享了各自的梦想和遗憾。");
+      }
+      return { state: next, event: makeEvent(s, "寝室夜谈", "你们聊了很久，每个人都说了平时不会说的话。黑暗是最好的面具。社交 +2，心情 +10。") };
+    },
+  },
+  {
+    id: "lost_wallet",
+    title: "钱包丢了",
+    description: "在图书馆自习时发现钱包不见了！还好后来在失物招领处找到了，但少了 ¥200 现金。",
+    weight: 2,
+    type: "random",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, money: Math.max(0, s.player.money - 200), mood: Math.max(0, s.player.mood - 10) } };
+      return { state: next, event: makeEvent(s, "钱包丢了", "丢了 ¥200，心疼。但至少证件都还在。以后要多注意随身物品。") };
+    },
+  },
+  {
+    id: "free_coffee",
+    title: "免费咖啡",
+    description: "学校旁边的瑞幸搞活动，下载APP送一杯免费咖啡。你正好有点困。",
+    weight: 5,
+    type: "random",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, energy: Math.min(100, s.player.energy + 10), mood: Math.min(100, s.player.mood + 3) } };
+      const r = studySkill(next, "finance", 2);
+      next.skills[r.skillKey] += r.xpGained;
+      return { state: next, event: makeEvent(s, "免费咖啡", "一杯免费拿铁下肚，精神了不少。趁着清醒多看了两页书。体力 +10。") };
+    },
+  },
+  {
+    id: "roommate_sick",
+    title: "室友生病",
+    description: "室友感冒发烧了，躺在床上起不来。其他人都在上课。",
+    weight: 3,
+    type: "social",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, mood: Math.min(100, s.player.mood + 5), reputation: s.player.reputation + 5 } };
+      next.skills = { ...next.skills, social: next.skills.social + 2 };
+      return { state: next, event: makeEvent(s, "室友生病", "你帮室友打了热水、买了药。虽然耽误了一些时间，但帮助别人的感觉很好。声望 +5。") };
+    },
+  },
+  {
+    id: "double_eleven_hustle",
+    title: "校园跑腿",
+    description: "快递站爆仓了。有同学出钱找人代取快递，一个包裹 ¥10。",
+    weight: 3,
+    type: "career",
+    apply: (s) => {
+      const jobs = Math.floor(Math.random() * 5) + 3;
+      const earned = jobs * 10;
+      const next = { ...s, player: { ...s.player, money: s.player.money + earned, energy: Math.max(0, s.player.energy - 8) } };
+      return { state: next, event: makeEvent(s, "校园跑腿", `帮同学取了 ${jobs} 个快递，赚了 ¥${earned}。虽然累，但现金最实在。`) };
+    },
+  },
+  {
+    id: "essay_contest",
+    title: "征文比赛",
+    description: "学校举办'我与金融'主题征文比赛，一等奖 ¥500。",
+    weight: 2,
+    minSemester: 2,
+    type: "education",
+    apply: (s) => {
+      const enter = s.player.energy > 30;
+      const next = { ...s };
+      if (enter) {
+        const prize = Math.random() > 0.6 ? 500 : 0;
+        next.player = { ...s.player, energy: s.player.energy - 10, money: s.player.money + prize, reputation: s.player.reputation + (prize > 0 ? 15 : 3) };
+        next.skills = { ...next.skills, speech: next.skills.speech + 2, finance: next.skills.finance + 2 };
+        return { state: next, event: makeEvent(s, "征文比赛", prize > 0 ? "你的文章拿了第一名！奖金 ¥500。文笔也是金融人的核心能力。" : "你投了稿但没获奖。不过写作过程中梳理了很多想法，也算收获。") };
+      }
+      return { state: next, event: makeEvent(s, "征文比赛", "看了看截止日期——算了，最近太忙了。") };
+    },
+  },
+  {
+    id: "summer_heat",
+    title: "酷暑难耐",
+    description: "气温飙到38度，宿舍没有空调。风扇吹出来的都是热风。",
+    weight: 4,
+    type: "random",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, energy: Math.max(0, s.player.energy - 5), mood: Math.max(0, s.player.mood - 8) } };
+      return { state: next, event: makeEvent(s, "酷暑难耐", "热到无法思考，在图书馆蹭了一天空调。夏天是对意志力的考验。体力 -5，心情 -8。") };
+    },
+  },
+  {
+    id: "winter_snow",
+    title: "初雪",
+    description: "今年的第一场雪。整个校园变成了白色，朋友圈都在发雪景。",
+    weight: 3,
+    type: "random",
+    apply: (s) => {
+      const next = { ...s, player: { ...s.player, mood: Math.min(100, s.player.mood + 12) } };
+      return { state: next, event: makeEvent(s, "初雪", "你和室友们在操场打了场雪仗。像回到了小时候。心情 +12。") };
+    },
+  },
 ];
 
 function makeEvent(s: GameState, title: string, desc: string): TimelineEvent {
